@@ -71,6 +71,7 @@ const experience = [
     points: [
       "Developed web and mobile apps with React, React Native and Expo, including a restaurant deals app and a student-coach platform.",
       "Built admin panels and merchant systems serving 300+ partners with secure payments.",
+      "Built the WIRC of ICAI portal for 15,000+ CA members: job portal, event fees of ₹10+ lakhs and a helpdesk.",
     ],
   },
 ];
