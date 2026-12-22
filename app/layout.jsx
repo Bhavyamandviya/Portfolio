@@ -3,7 +3,6 @@ import "./globals.css";
 
 // components
 import Header from "@/components/Header";
-import PageTransition from "@/components/PageTransition";
 import ChatBot from "./chatbot/page";
 
 const jetbrainsMono = JetBrains_Mono({
@@ -19,20 +18,18 @@ const roboto = Roboto({
 });
 
 export const metadata = {
-  title: "Bhavya Mandviya - Developer Portfolio",
+  title: "Bhavya Mandviya | AI Full-Stack Engineer",
   description:
-    "Explore the portfolio of Bhavya Mandviya, a web developer showcasing his projects and expertise.",
+    "Bhavya Mandviya: AI full-stack engineer building SaaS products, AI features and MVPs with React, Next.js, Node and .NET.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className="scroll-smooth">
       <body className={`${jetbrainsMono.variable} ${roboto.variable}`}>
-        <PageTransition>
-          <Header />
+        <Header />
           {children}
           <ChatBot />
-        </PageTransition>
       </body>
     </html>
   );
