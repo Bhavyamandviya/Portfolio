@@ -20,11 +20,14 @@ module.exports = {
       xl: "1200px",
     },
     fontFamily: {
-      primary: "var(--font-jetbrainsMono)",
-      secondary: "var(--font-roboto)",
+      sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+      mono: ["var(--font-jetbrainsMono)", "ui-monospace", "monospace"],
+      primary: "var(--font-inter)",
+      secondary: "var(--font-jetbrainsMono)",
     },
     extend: {
       colors: {
+        ink: "#05080a",
         primary: "#1e1f22",
         secondary: "#2b2d31",
         accent: {

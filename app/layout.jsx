@@ -1,4 +1,4 @@
-import { JetBrains_Mono, Roboto } from "next/font/google";
+import { JetBrains_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
 // components
@@ -7,14 +7,13 @@ import ChatBot from "./chatbot/page";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600"],
   variable: "--font-jetbrainsMono",
 });
 
-const roboto = Roboto({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["100", "300", "400", "500", "700", "900"],
-  variable: "--font-roboto",
+  variable: "--font-inter",
 });
 
 export const metadata = {
@@ -26,7 +25,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${jetbrainsMono.variable} ${roboto.variable}`}>
+      <body className={`${jetbrainsMono.variable} ${inter.variable}`}>
         <Header />
           {children}
           <ChatBot />

@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
 
 const links = [
-  { name: "Services", href: "#services" },
   { name: "Work", href: "#work" },
+  { name: "Services", href: "#services" },
   { name: "Projects", href: "#projects" },
   { name: "Experience", href: "#experience" },
-  { name: "Skills", href: "#skills" },
+  { name: "Process", href: "#process" },
 ];
 
 const Header = () => {
@@ -23,25 +23,36 @@ const Header = () => {
   }, []);
 
   return (
-    <header className={`fixed top-0 inset-x-0 z-40 transition-all ${scrolled || open ? "bg-[#000807]/85 backdrop-blur border-b border-white/5" : ""}`}>
-      <div className="container mx-auto max-w-[1100px] h-20 flex items-center justify-between">
-        <a href="#home" className="text-2xl font-extrabold tracking-tighter">
-          Bhavya<span className="text-accent">.dev</span>
+    <header className="fixed top-0 inset-x-0 z-40 px-4 pt-4">
+      <div
+        className={`mx-auto max-w-[1100px] h-14 flex items-center justify-between rounded-full px-5 transition-all duration-300 ${
+          scrolled || open ? "bg-ink/75 backdrop-blur-xl border border-white/10 shadow-lg shadow-black/40" : "border border-transparent"
+        }`}
+      >
+        <a href="#home" className="flex items-center gap-2 font-semibold tracking-tight">
+          <span className="w-7 h-7 rounded-lg bg-accent text-ink grid place-items-center font-mono text-sm font-bold">B</span>
+          Bhavya Mandviya
         </a>
-        <nav className="hidden xl:flex items-center gap-8">
+        <nav className="hidden lg:flex items-center gap-7">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="text-sm text-white/70 hover:text-accent transition-colors">{l.name}</a>
+            <a key={l.href} href={l.href} className="text-sm text-white/60 hover:text-white transition-colors">
+              {l.name}
+            </a>
           ))}
-          <a href="#contact" className="rounded-lg bg-accent text-primary text-sm font-semibold px-5 py-2.5 hover:bg-accent-hover transition-colors">Hire me</a>
         </nav>
-        <button className="xl:hidden text-3xl" onClick={() => setOpen(!open)} aria-label="Menu">
+        <a href="#contact" className="hidden lg:inline-flex rounded-full bg-white text-ink text-sm font-semibold px-4 py-2 hover:bg-accent transition-colors">
+          Book a call
+        </a>
+        <button className="lg:hidden text-2xl" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? <HiX /> : <HiMenuAlt3 />}
         </button>
       </div>
       {open && (
-        <nav className="xl:hidden container mx-auto flex flex-col gap-1 pb-6">
+        <nav className="lg:hidden mx-auto max-w-[1100px] mt-2 rounded-2xl bg-ink/95 backdrop-blur-xl border border-white/10 p-3 flex flex-col">
           {[...links, { name: "Contact", href: "#contact" }].map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-3 text-lg border-b border-white/5">{l.name}</a>
+            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="px-3 py-3 rounded-lg hover:bg-white/5">
+              {l.name}
+            </a>
           ))}
         </nav>
       )}
