@@ -40,6 +40,7 @@ const tracer = {
   stack: ["Next.js", "TypeScript", "Claude API", "Tool use", "SSE", "BM25", "Zod"],
   image: "/assets/projects/tracer.jpg",
   github: "https://github.com/Bhavyamandviya/Tracer",
+  live: "https://tracer-theta-jet.vercel.app",
 };
 
 const pulse = {
@@ -129,10 +130,8 @@ const products = [
   },
 ];
 
-const clientWork = [
-  { title: "WIRC of ICAI", text: "Portal for 15,000+ Chartered Accountants in Western India: a job portal with 200+ postings a month, 50+ events a year with ₹10+ lakhs in fees, and a helpdesk.", stack: ["React", "GraphQL", "PostgreSQL", "TypeScript"], image: "/assets/projects/wirc.png", live: "https://wirc-icai.org/" },
-  { title: "Baroda Branch of ICAI", text: "Regional portal for Vadodara CA members: member services, event registrations and fee payments, job listings and announcements.", stack: ["React", "Node", "PostgreSQL"], image: "/assets/projects/baroda-icai.png", live: "https://baroda-icai.org/" },
-]
+// Projects I built myself (open source, live). Client work done through employers is under Experience.
+const builtProjects = [tracer, pulse, huddle];
 
 const experience = [
   {
@@ -435,27 +434,34 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* CLIENT PROJECTS */}
-      <Section id="projects" eyebrow="Shipped & live" title="Client projects"
-        intro="Live portals for the Institute of Chartered Accountants of India.">
-        <div className="grid sm:grid-cols-2 gap-4">
-          {clientWork.map((p, i) => (
-            <motion.a {...fade} transition={{ ...fade.transition, delay: (i % 3) * 0.08 }} key={p.title} href={p.live} target="_blank" rel="noopener noreferrer"
+      {/* PROJECTS */}
+      <Section id="projects" eyebrow="Built & live" title="Projects"
+        intro="Products I designed and built end to end. All open source, all with live demos you can try.">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {builtProjects.map((p, i) => (
+            <motion.div {...fade} transition={{ ...fade.transition, delay: (i % 3) * 0.08 }} key={p.name}
               className="group card overflow-hidden hover:border-white/15 transition-colors flex flex-col">
-              <div className="relative aspect-[16/10] bg-white/5 overflow-hidden">
-                <Image src={p.image} alt={p.title} fill sizes="(max-width: 960px) 50vw, 360px" className="object-cover object-top group-hover:scale-[1.04] transition-transform duration-700" />
-              </div>
+              <a href={p.live || p.github} target="_blank" rel="noopener noreferrer" className="relative aspect-[16/10] bg-white/5 overflow-hidden block">
+                <Image src={p.image} alt={`${p.name} screenshot`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px" className="object-cover object-left-top group-hover:scale-[1.04] transition-transform duration-700" />
+              </a>
               <div className="p-6 flex flex-col flex-1">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-semibold">{p.title}</h3>
-                  <FiArrowUpRight className="text-white/30 group-hover:text-accent group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition" />
+                <h3 className="font-semibold text-lg">{p.name}</h3>
+                <p className="text-accent text-sm mt-1 mb-3">{p.tag.replace(/^Open source · /, "")}</p>
+                <div className="flex flex-wrap gap-1.5 mt-auto">
+                  {p.stack.slice(0, 5).map((t) => <span key={t} className="chip">{t}</span>)}
                 </div>
-                <p className="text-sm text-white/55 leading-relaxed flex-1">{p.text}</p>
-                <div className="flex flex-wrap gap-1.5 mt-5">
-                  {p.stack.map((t) => <span key={t} className="chip">{t}</span>)}
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  {p.live && (
+                    <a href={p.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-accent transition-colors">
+                      Live demo <FiArrowUpRight />
+                    </a>
+                  )}
+                  <a href={p.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/60 hover:text-accent transition-colors">
+                    GitHub <FiArrowUpRight />
+                  </a>
                 </div>
               </div>
-            </motion.a>
+            </motion.div>
           ))}
         </div>
       </Section>
