@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { deliver } from "@/lib/web3forms";
+import { tracer, pulse, huddle, builtProjects, caseStudyPath } from "@/lib/builds";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
 import {
@@ -26,54 +27,6 @@ const stats = [
 ];
 
 const shippedFor = ["PollStream", "WurkForce", "WurkSafe", "WIRC of ICAI", "Baroda ICAI", "Tracer", "Pulse", "Huddle"];
-
-const tracer = {
-  name: "Tracer",
-  tag: "Open source · Multi-agent research you can audit",
-  text: "Ask a hard question and watch a team of AI agents answer it live. A planner splits the question, researchers read sources in parallel, a writer drafts a brief, and a critic grades every claim. Each citation is checked against the exact sentence in its source.",
-  points: [
-    "Live agent graph and tool-call trace streamed over Server-Sent Events",
-    "Citation check in plain code: every quote is found in its source, or flagged",
-    "Critic marks unsupported claims and contradictions between sources",
-    "Replay any run; an offline engine runs the full pipeline without an API key",
-  ],
-  stack: ["Next.js", "TypeScript", "Claude API", "Tool use", "SSE", "BM25", "Zod"],
-  image: "/assets/projects/tracer.jpg",
-  github: "https://github.com/Bhavyamandviya/Tracer",
-  live: "https://tracer-theta-jet.vercel.app",
-};
-
-const pulse = {
-  name: "Pulse",
-  tag: "Open source · Stripe revenue analytics with an SQL agent",
-  text: "Stripe billing webhooks go in, revenue answers come out. Pulse turns each event into MRR movements in Postgres, shows MRR, churn, NRR and cohorts on a dashboard, and lets you ask questions like \"why did churn spike in March?\". An agent answers by running read-only SQL, and every query is shown with its result and a chart.",
-  points: [
-    "Signed Stripe webhooks, idempotent ingestion and out-of-order handling",
-    "MRR movements derived as events land: new, expansion, contraction, churn",
-    "Agent with list_tables, describe_table and run_sql, streamed step by step",
-    "Four layers of read-only SQL safety, down to column-level grants",
-  ],
-  stack: ["Next.js 16", "TypeScript", "PostgreSQL", "Prisma", "Stripe", "Claude API", "Tool use"],
-  image: "/assets/projects/pulse.jpg",
-  github: "https://github.com/Bhavyamandviya/Pulse",
-  live: "https://pulse-nine-liart.vercel.app",
-};
-
-const huddle = {
-  name: "Huddle",
-  tag: "Open source · Real-time spec board with an AI teammate",
-  text: "A multiplayer spec board where the AI is just another person in the room. Teams write specs on cards together with live presence, cursors and field-level edits over WebSockets. The AI joins with its own cursor: it streams acceptance criteria into a card for everyone at once, flags specs that contradict each other, and answers @ai in threads.",
-  points: [
-    "Socket.IO rooms with presence, live cursors and versioned field-level edits",
-    "AI edits travel the same path as human keystrokes, streamed to every tab",
-    "Conflict check pins contradictions between specs for the whole board",
-    "One typed event protocol shared by server and client, validated with Zod",
-  ],
-  stack: ["Next.js 16", "TypeScript", "Node.js", "Socket.IO", "PostgreSQL", "Claude API", "Streaming"],
-  image: "/assets/projects/huddle.jpg",
-  github: "https://github.com/Bhavyamandviya/Huddle",
-  live: "https://huddle-eight-nu.vercel.app/b/demo",
-};
 
 const services = [
   {
@@ -129,9 +82,6 @@ const products = [
     ],
   },
 ];
-
-// Projects I built myself (open source, live). Client work done through employers is under Experience.
-const builtProjects = [tracer, pulse, huddle];
 
 const experience = [
   {
@@ -222,6 +172,11 @@ const FeaturedBuild = ({ project, label, alt, note, className = "" }) => (
             <FiGithub /> View on GitHub
           </a>
         </div>
+        {caseStudyPath(project) && (
+          <Link href={caseStudyPath(project)} className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover transition-colors">
+            Read the case study <FiArrowRight />
+          </Link>
+        )}
         {project.live && note && <p className="mt-4 text-xs text-white/40">{note}</p>}
       </div>
       <ul className="flex flex-col gap-4">
@@ -441,16 +396,30 @@ export default function Home() {
           {builtProjects.map((p, i) => (
             <motion.div {...fade} transition={{ ...fade.transition, delay: (i % 3) * 0.08 }} key={p.name}
               className="group card overflow-hidden hover:border-white/15 transition-colors flex flex-col">
-              <a href={p.live || p.github} target="_blank" rel="noopener noreferrer" className="relative aspect-[16/10] bg-white/5 overflow-hidden block">
+              <Link href={caseStudyPath(p) || p.live || p.github} className="relative aspect-[16/10] bg-white/5 overflow-hidden block">
                 <Image src={p.image} alt={`${p.name} screenshot`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px" className="object-cover object-left-top group-hover:scale-[1.04] transition-transform duration-700" />
-              </a>
+              </Link>
               <div className="p-6 flex flex-col flex-1">
                 <h3 className="font-semibold text-lg">{p.name}</h3>
-                <p className="text-accent text-sm mt-1 mb-3">{p.tag.replace(/^Open source · /, "")}</p>
+                <p className="text-accent text-sm mt-1 mb-4">{p.tag.replace(/^Open source · /, "")}</p>
+                {caseStudyPath(p) && p.study.gallery.length > 1 && (
+                  <Link href={caseStudyPath(p)} aria-label={`More screenshots of ${p.name}`} className="grid grid-cols-3 gap-1.5 mb-5">
+                    {p.study.gallery.slice(1, 4).map((g) => (
+                      <span key={g.image} className="relative aspect-[16/10] rounded-md overflow-hidden border border-white/[0.07] bg-white/5">
+                        <Image src={g.image} alt="" fill sizes="120px" className="object-cover object-left-top opacity-80 hover:opacity-100 transition-opacity" />
+                      </span>
+                    ))}
+                  </Link>
+                )}
                 <div className="flex flex-wrap gap-1.5 mt-auto">
                   {p.stack.slice(0, 5).map((t) => <span key={t} className="chip">{t}</span>)}
                 </div>
-                <div className="mt-5 flex flex-wrap items-center gap-4">
+                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {caseStudyPath(p) && (
+                    <Link href={caseStudyPath(p)} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover transition-colors">
+                      Read more <FiArrowRight />
+                    </Link>
+                  )}
                   {p.live && (
                     <a href={p.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-accent transition-colors">
                       Live demo <FiArrowUpRight />
