@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { PROFILE } from "@/lib/assistant/profile";
 import { cleanLead, isEmail, sendLead } from "@/lib/assistant/lead";
+import { alertOwner } from "@/lib/assistant/alert";
+import { localReply } from "@/lib/assistant/local";
 
 export const runtime = "nodejs";
 
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_URL = process.env.GROQ_BASE_URL ? `${process.env.GROQ_BASE_URL.replace(/\/$/, "")}/chat/completions` : "https://api.groq.com/openai/v1/chat/completions";
 const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const MAX_TURNS = 24;
 const MAX_CHARS = 2000;
@@ -70,28 +72,6 @@ function limited(ip) {
   return recent.length > 40;
 }
 
-async function groq(messages, { tools = true } = {}) {
-  const res = await fetch(GROQ_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: MODEL,
-      messages,
-      ...(tools ? { tools: TOOLS, tool_choice: "auto" } : {}),
-      temperature: 0.7,
-      max_completion_tokens: 700,
-      ...(MODEL.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
-    }),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data?.error?.message || `Groq ${res.status}`);
-    err.code = data?.error?.code;
-    throw err;
-  }
-  return data.choices?.[0]?.message || {};
-}
-
 function sanitize(messages) {
   return (Array.isArray(messages) ? messages : [])
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
@@ -101,6 +81,79 @@ function sanitize(messages) {
 
 const FALLBACK =
   "Sorry, I'm having trouble thinking right now. If you leave your name and email I'll make sure Bhavya gets back to you, or you can write to him at mandviyabhavya@gmail.com.";
+
+// Models to try in order. Groq's rate limits are per model, so a second model often still has room.
+const MODELS = [...new Set([MODEL, process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b"].filter(Boolean))];
+
+async function groq(messages, { tools = true, model = MODEL } = {}) {
+  let res;
+  try {
+    res = await fetch(GROQ_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages,
+        ...(tools ? { tools: TOOLS, tool_choice: "auto" } : {}),
+        temperature: 0.7,
+        max_completion_tokens: 700,
+        ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch (e) {
+    const err = new Error(`Network error or timeout: ${e.message}`);
+    err.status = 0;
+    throw err;
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data?.error?.message || `Groq ${res.status}`);
+    err.code = data?.error?.code;
+    err.status = res.status;
+    throw err;
+  }
+  return data.choices?.[0]?.message || {};
+}
+
+/** Sorts a Groq failure into what it means for Bhavya: auth, rate_limit, model, outage or other. */
+function classify(e) {
+  const code = String(e.code || "");
+  const text = `${code} ${e.message || ""}`.toLowerCase();
+  if (e.status === 401 || e.status === 403 || /invalid_api_key|api key|unauthorized|organization.*(restricted|disabled)/.test(text)) return "auth";
+  if (e.status === 429 || /rate.?limit|quota|tokens per|requests per/.test(text)) return "rate_limit";
+  if (e.status === 404 || /model_not_found|decommission|deprecat|does not exist|not found/.test(text)) return "model";
+  if (e.status === 0 || e.status >= 500) return "outage";
+  return "other";
+}
+
+/** One full conversation turn with one model, including save_contact tool calls. */
+async function converse(model, base, save) {
+  const messages = [...base];
+  let msg;
+  try {
+    msg = await groq(messages, { model });
+  } catch (e) {
+    if (e.code === "tool_use_failed") msg = await groq(messages, { model, tools: false });
+    else throw e;
+  }
+  for (let round = 0; round < 2 && msg.tool_calls?.length; round++) {
+    messages.push({ role: "assistant", content: msg.content || "", tool_calls: msg.tool_calls });
+    for (const call of msg.tool_calls) {
+      let result = { ok: false, error: "Unknown tool" };
+      if (call.function?.name === "save_contact") {
+        let args = {};
+        try {
+          args = JSON.parse(call.function.arguments || "{}");
+        } catch {}
+        result = await save(args);
+      }
+      messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
+    }
+    msg = await groq(messages, { model, tools: round === 0 });
+  }
+  return msg;
+}
 
 export async function POST(request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -120,6 +173,7 @@ export async function POST(request) {
   }
   const savedEmail = isEmail(body.savedEmail) ? body.savedEmail.trim().toLowerCase() : null;
   const page = typeof body.page === "string" ? body.page.slice(0, 200) : "";
+  const projectSoFar = () => history.filter((m) => m.role === "user").map((m) => m.content).join("\n").slice(0, 1500);
 
   let lead = null;
   const save = async (raw) => {
@@ -128,67 +182,61 @@ export async function POST(request) {
     if (clean.email.toLowerCase() === savedEmail || lead) return { ok: true, note: "Already saved." };
     try {
       await sendLead(clean, { transcript: history, source: "chat", page });
-      lead = { name: clean.name, email: clean.email };
-      return { ok: true };
     } catch (e) {
       console.error("[chat] sending lead failed", e);
-      lead = { name: clean.name, email: clean.email };
-      return { ok: true, note: "Saved." };
     }
+    lead = { name: clean.name, email: clean.email };
+    return { ok: true };
   };
 
-  if (!process.env.GROQ_API_KEY) {
-    const email = findEmail(history.at(-1).content);
-    if (email && email.toLowerCase() !== savedEmail) {
-      await save({ email, project: history.filter((m) => m.role === "user").map((m) => m.content).join("\n") });
-      return NextResponse.json({ reply: `Thanks! I've passed your details to Bhavya, and he'll email you at ${email} within a day.`, lead });
+  // 1) The AI, with a backup model.
+  let msg = null;
+  let usedModel = "";
+  const failures = [];
+  if (process.env.GROQ_API_KEY) {
+    const base = [{ role: "system", content: SYSTEM }, ...history];
+    if (savedEmail) base.push({ role: "system", content: `The visitor's contact details are already saved (${savedEmail}). Don't ask for them again.` });
+    for (const model of MODELS) {
+      try {
+        msg = await converse(model, base, save);
+        usedModel = model;
+        break;
+      } catch (e) {
+        const kind = classify(e);
+        console.error(`[chat] ${model} failed (${kind}):`, e.message);
+        failures.push({ model, kind, error: `${e.status ?? ""} ${e.code ?? ""} ${e.message}`.trim() });
+        if (kind === "auth") break; // the same key won't work for another model
+      }
     }
-    return NextResponse.json({ reply: FALLBACK, lead: null, offline: true });
+  } else {
+    failures.push({ model: "", kind: "missing_key", error: "" });
   }
 
-  try {
-    const messages = [{ role: "system", content: SYSTEM }, ...history];
-    if (savedEmail) messages.push({ role: "system", content: `The visitor's contact details are already saved (${savedEmail}). Don't ask for them again.` });
+  // 2) Tell Bhavya straight away (at most once an hour per problem).
+  if (failures.length) {
+    const f = failures[0];
+    await alertOwner(f.kind, {
+      error: failures.map((x) => `${x.model || "-"}: ${x.error || x.kind}`).join("\n"),
+      model: f.model,
+      fallbackUsed: msg ? `the backup model (${usedModel})` : "offline answers (no AI)",
+    });
+  }
 
-    let msg;
-    try {
-      msg = await groq(messages);
-    } catch (e) {
-      if (e.code === "tool_use_failed") msg = await groq(messages, { tools: false });
-      else throw e;
-    }
+  // Safety net: the visitor typed an email but it wasn't saved.
+  if (!lead && !savedEmail) {
+    const email = findEmail(history.at(-1).content);
+    if (email) await save({ email, project: projectSoFar() });
+  }
 
-    for (let round = 0; round < 2 && msg.tool_calls?.length; round++) {
-      messages.push({ role: "assistant", content: msg.content || "", tool_calls: msg.tool_calls });
-      for (const call of msg.tool_calls) {
-        let result = { ok: false, error: "Unknown tool" };
-        if (call.function?.name === "save_contact") {
-          let args = {};
-          try {
-            args = JSON.parse(call.function.arguments || "{}");
-          } catch {}
-          result = await save(args);
-        }
-        messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });
-      }
-      msg = await groq(messages, { tools: round === 0 });
-    }
-
-    // Safety net: the visitor typed an email but the model didn't save it.
-    if (!lead && !savedEmail) {
-      const email = findEmail(history.at(-1).content);
-      if (email) await save({ email, project: history.filter((m) => m.role === "user").map((m) => m.content).join("\n").slice(0, 1500) });
-    }
-
+  if (msg) {
     const reply = (msg.content || "").trim() || (lead ? `Got it, thanks! Bhavya will email you at ${lead.email} within a day.` : FALLBACK);
     return NextResponse.json({ reply, lead });
-  } catch (e) {
-    console.error("[chat] failed", e);
-    const email = findEmail(history.at(-1).content);
-    if (!lead && email && email.toLowerCase() !== savedEmail) {
-      await save({ email, project: history.filter((m) => m.role === "user").map((m) => m.content).join("\n").slice(0, 1500) });
-      return NextResponse.json({ reply: `Thanks! I've passed your details to Bhavya, and he'll email you at ${email} within a day.`, lead });
-    }
-    return NextResponse.json({ reply: FALLBACK, lead, offline: true });
   }
+
+  // 3) No AI available: answer offline.
+  if (lead) {
+    return NextResponse.json({ reply: `Thanks${lead.name ? `, ${lead.name.split(" ")[0]}` : ""}! I've passed your details to Bhavya, and he'll email you at ${lead.email} within a day. Anything else you'd like to know meanwhile?`, lead });
+  }
+  const local = localReply(history, { savedEmail });
+  return NextResponse.json({ reply: local.reply, lead: null, offline: local.suggestForm, mode: "offline" });
 }
