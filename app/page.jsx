@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
 import {
@@ -23,7 +24,7 @@ const stats = [
   { num: "99.9%", label: "API uptime" },
 ];
 
-const shippedFor = ["TATA Defence", "ICAI", "Cure and Care", "Deal Finder (AU)", "The Big Picture (AU)", "Softwurk (UK)"];
+const shippedFor = ["PollStream", "WurkForce", "WurkSafe", "WIRC of ICAI", "Baroda ICAI", "Tracer"];
 
 const tracer = {
   name: "Tracer",
@@ -61,11 +62,15 @@ const services = [
 const products = [
   {
     name: "PollStream",
-    tag: "AI market-research platform",
-    stack: ["React", "TypeScript", ".NET", "SignalR"],
+    tag: "AI public-affairs intelligence platform · entire frontend + Siren backend",
+    stack: ["React", "TypeScript", ".NET", "SignalR", "LLM agents"],
+    live: "https://pollstream.ai/",
+    caseStudy: "/work/pollstream",
+    image: "/assets/projects/pollstream.jpg",
     points: [
       "AI answers from genuine survey data, with charts, maps and cited sources.",
-      "Siren tracks live issues and turns them into narratives, alerts and PDF reports.",
+      "Siren (frontend and backend) tracks live issues, scores narrative pressure and sends alerts.",
+      "A report builder with brand kits, an AI writing assistant and PowerPoint export.",
       "Odin AI designs a survey through chat and publishes it to a live panel.",
     ],
   },
@@ -92,13 +97,9 @@ const products = [
 ];
 
 const clientWork = [
-  { title: "Deal Finder", text: "Restaurant deals platform for Australia with merchant and admin panels, mobile APIs and Stripe subscriptions.", stack: ["React", "Node", "MongoDB", "React Native"], image: "/assets/projects/Deal-Finder.png", live: "https://dealfinderapp.com/" },
-  { title: "The Big Picture", text: "Student-coach platform with real-time chat, a drag-and-drop calendar and scrum boards.", stack: ["React", "Node", "Socket.io", "Stripe"], image: "/assets/projects/big-picture.png", live: "https://app.thebigpicture.net.au/big-picture-front/" },
-  { title: "TATA Defence Inventory", text: "QR tracking of 10,000+ aircraft parts. Part search cut from 30 minutes to 4.", stack: ["React", "Node", "PostgreSQL"], image: "/assets/projects/tata-defense.png", live: "https://tataadmin.anyproject.tech" },
-  { title: "Cure and Care", text: "Doctor booking for 500+ patients a month, a lab-test catalogue and e-commerce, with a 99.8% payment success rate.", stack: ["React", "Node", "Razorpay", "WhatsApp API"], image: "/assets/projects/cure-care.png", live: "https://curemall.in" },
-  { title: "Jivan Oil World", text: "E-commerce admin with Tally integration and WhatsApp ordering.", stack: ["React", "Node", "Firebase"], image: "/assets/projects/jivan-oil.png", live: "https://admin.jivanoilworld.com/" },
-  { title: "WIRC of ICAI", text: "Portal for 15,000+ Chartered Accountants: jobs, events and fee payments of ₹10+ lakhs.", stack: ["React", "GraphQL", "PostgreSQL", "TypeScript"], image: "/assets/projects/wirc.png", live: "https://wirc-icai.org/" },
-];
+  { title: "WIRC of ICAI", text: "Portal for 15,000+ Chartered Accountants in Western India: a job portal with 200+ postings a month, 50+ events a year with ₹10+ lakhs in fees, and a helpdesk.", stack: ["React", "GraphQL", "PostgreSQL", "TypeScript"], image: "/assets/projects/wirc.png", live: "https://wirc-icai.org/" },
+  { title: "Baroda Branch of ICAI", text: "Regional portal for Vadodara CA members: member services, event registrations and fee payments, job listings and announcements.", stack: ["React", "Node", "PostgreSQL"], image: "/assets/projects/baroda-icai.png", live: "https://baroda-icai.org/" },
+]
 
 const experience = [
   {
@@ -263,7 +264,7 @@ export default function Home() {
             ))}
           </motion.div>
           <motion.div {...fade} className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-white/30">Shipped for</span>
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-white/30">Built</span>
             {shippedFor.map((c) => (
               <span key={c} className="text-white/45 font-medium">{c}</span>
             ))}
@@ -309,10 +310,43 @@ export default function Home() {
         {/* PRODUCTS */}
         <motion.div {...fade} className="mt-20 mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-2">
           <h3 className="text-2xl font-semibold tracking-tight">AI products I build at Softwurk</h3>
-          <p className="text-sm text-white/40">Client work, shown with descriptions only.</p>
+          <p className="text-sm text-white/40">WurkForce and WurkSafe are client-only, so they are described here.</p>
         </motion.div>
-        <div className="grid md:grid-cols-3 gap-4">
-          {products.map((p, i) => (
+        {products.filter((p) => p.live).map((p) => (
+          <motion.div {...fade} key={p.name}
+            className="group card overflow-hidden grid lg:grid-cols-[1.25fr_1fr] mb-4 hover:border-white/15 transition-colors">
+            <Link href={p.caseStudy} className="relative aspect-[1053/653] bg-white/5 overflow-hidden border-b lg:border-b-0 lg:border-r border-white/[0.07]">
+              <Image src={p.image} alt={`${p.name} website`} fill sizes="(max-width: 960px) 100vw, 600px" className="object-cover object-left-top group-hover:scale-[1.03] transition-transform duration-700" />
+            </Link>
+            <div className="p-7 md:p-9 flex flex-col">
+              <div className="flex items-center gap-2 mb-1">
+                <h4 className="text-2xl font-semibold">{p.name}</h4>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 text-accent text-[11px] font-mono px-2 py-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent" /> Live
+                </span>
+              </div>
+              <p className="text-accent text-sm mb-5">{p.tag}</p>
+              <ul className="flex flex-col gap-3 flex-1">
+                {p.points.map((pt) => (
+                  <li key={pt} className="text-sm text-white/65 leading-relaxed flex gap-2.5">
+                    <span className="mt-2 w-1 h-1 rounded-full bg-white/40 shrink-0" />{pt}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-1.5 mt-6">
+                {p.stack.map((t) => <span key={t} className="chip">{t}</span>)}
+              </div>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link href={p.caseStudy} className="btn-primary !px-5 !py-2.5">Read the case study <FiArrowRight /></Link>
+                <a href={p.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/70 hover:text-accent transition-colors">
+                  pollstream.ai <FiArrowUpRight />
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+        <div className="grid md:grid-cols-2 gap-4">
+          {products.filter((p) => !p.live).map((p, i) => (
             <motion.div {...fade} transition={{ ...fade.transition, delay: i * 0.08 }} key={p.name}
               className="card p-7 flex flex-col hover:border-white/15 transition-colors">
               <h4 className="text-xl font-semibold">{p.name}</h4>
@@ -351,8 +385,8 @@ export default function Home() {
 
       {/* CLIENT PROJECTS */}
       <Section id="projects" eyebrow="Shipped & live" title="Client projects"
-        intro="Products in production for clients in India and Australia.">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        intro="Live portals for the Institute of Chartered Accountants of India.">
+        <div className="grid sm:grid-cols-2 gap-4">
           {clientWork.map((p, i) => (
             <motion.a {...fade} transition={{ ...fade.transition, delay: (i % 3) * 0.08 }} key={p.title} href={p.live} target="_blank" rel="noopener noreferrer"
               className="group card overflow-hidden hover:border-white/15 transition-colors flex flex-col">

@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
 
 const links = [
-  { name: "Work", href: "#work" },
-  { name: "Services", href: "#services" },
-  { name: "Projects", href: "#projects" },
-  { name: "Experience", href: "#experience" },
-  { name: "Process", href: "#process" },
+  { name: "Work", href: "/#work" },
+  { name: "Services", href: "/#services" },
+  { name: "Projects", href: "/#projects" },
+  { name: "Experience", href: "/#experience" },
+  { name: "Process", href: "/#process" },
 ];
 
 const Header = () => {
@@ -29,7 +29,7 @@ const Header = () => {
           scrolled || open ? "bg-ink/75 backdrop-blur-xl border border-white/10 shadow-lg shadow-black/40" : "border border-transparent"
         }`}
       >
-        <a href="#home" className="flex items-center gap-2 font-semibold tracking-tight">
+        <a href="/" className="flex items-center gap-2 font-semibold tracking-tight">
           <span className="w-7 h-7 rounded-lg bg-accent text-ink grid place-items-center font-mono text-sm font-bold">B</span>
           Bhavya Mandviya
         </a>
@@ -40,7 +40,7 @@ const Header = () => {
             </a>
           ))}
         </nav>
-        <a href="#contact" className="hidden lg:inline-flex rounded-full bg-white text-ink text-sm font-semibold px-4 py-2 hover:bg-accent transition-colors">
+        <a href="/#contact" className="hidden lg:inline-flex rounded-full bg-white text-ink text-sm font-semibold px-4 py-2 hover:bg-accent transition-colors">
           Book a call
         </a>
         <button className="lg:hidden text-2xl" onClick={() => setOpen(!open)} aria-label="Menu">
@@ -49,7 +49,7 @@ const Header = () => {
       </div>
       {open && (
         <nav className="lg:hidden mx-auto max-w-[1100px] mt-2 rounded-2xl bg-ink/95 backdrop-blur-xl border border-white/10 p-3 flex flex-col">
-          {[...links, { name: "Contact", href: "#contact" }].map((l) => (
+          {[...links, { name: "Contact", href: "/#contact" }].map((l) => (
             <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="px-3 py-3 rounded-lg hover:bg-white/5">
               {l.name}
             </a>
