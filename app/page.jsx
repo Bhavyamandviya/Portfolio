@@ -24,7 +24,7 @@ const stats = [
   { num: "99.9%", label: "API uptime" },
 ];
 
-const shippedFor = ["PollStream", "WurkForce", "WurkSafe", "WIRC of ICAI", "Baroda ICAI", "Tracer"];
+const shippedFor = ["PollStream", "WurkForce", "WurkSafe", "WIRC of ICAI", "Baroda ICAI", "Tracer", "Pulse"];
 
 const tracer = {
   name: "Tracer",
@@ -39,6 +39,22 @@ const tracer = {
   stack: ["Next.js", "TypeScript", "Claude API", "Tool use", "SSE", "BM25", "Zod"],
   image: "/assets/projects/tracer.jpg",
   github: "https://github.com/Bhavyamandviya/Tracer",
+};
+
+const pulse = {
+  name: "Pulse",
+  tag: "Open source · Stripe revenue analytics with an SQL agent",
+  text: "Stripe billing webhooks go in, revenue answers come out. Pulse turns each event into MRR movements in Postgres, shows MRR, churn, NRR and cohorts on a dashboard, and lets you ask questions like \"why did churn spike in March?\". An agent answers by running read-only SQL, and every query is shown with its result and a chart.",
+  points: [
+    "Signed Stripe webhooks, idempotent ingestion and out-of-order handling",
+    "MRR movements derived as events land: new, expansion, contraction, churn",
+    "Agent with list_tables, describe_table and run_sql, streamed step by step",
+    "Four layers of read-only SQL safety, down to column-level grants",
+  ],
+  stack: ["Next.js 16", "TypeScript", "PostgreSQL", "Prisma", "Stripe", "Claude API", "Tool use"],
+  image: "/assets/projects/pulse.jpg",
+  github: "https://github.com/Bhavyamandviya/Pulse",
+  live: "https://pulse-nine-liart.vercel.app",
 };
 
 const services = [
@@ -273,8 +289,8 @@ export default function Home() {
       </section>
 
       {/* FEATURED */}
-      <Section id="work" eyebrow="Featured build" title="Tracer: AI research you can audit"
-        intro="My latest open-source project. It shows how I build AI products: agents that do real work, a UI that makes it visible, and checks that keep the answers honest.">
+      <Section id="work" eyebrow="Featured builds" title="Open-source AI builds"
+        intro="My latest open-source projects. They show how I build AI products: agents that do real work, a UI that makes it visible, and checks that keep the answers honest.">
         <motion.div {...fade} className="card overflow-hidden">
           <div className="relative border-b border-white/[0.07] bg-ink">
             <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/[0.07]">
@@ -287,7 +303,8 @@ export default function Home() {
           </div>
           <div className="grid lg:grid-cols-[1fr_1fr] gap-10 p-7 md:p-10">
             <div>
-              <p className="eyebrow mb-3">{tracer.tag}</p>
+              <h3 className="text-2xl font-semibold tracking-tight">{tracer.name}</h3>
+              <p className="eyebrow mt-2 mb-4">{tracer.tag}</p>
               <p className="p">{tracer.text}</p>
               <div className="flex flex-wrap gap-2 mt-6">
                 {tracer.stack.map((t) => <span key={t} className="chip">{t}</span>)}
@@ -304,6 +321,46 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+          </div>
+        </motion.div>
+
+        <motion.div {...fade} className="card overflow-hidden mt-6 grid lg:grid-cols-[1.15fr_1fr]">
+          <div className="relative flex flex-col border-b lg:border-b-0 lg:border-r border-white/[0.07] bg-ink">
+            <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/[0.07]">
+              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+              <span className="ml-3 font-mono text-[11px] text-white/35">pulse · revenue dashboard</span>
+            </div>
+            <div className="relative flex-1 min-h-[260px] sm:min-h-[340px] overflow-hidden">
+              <Image src={pulse.image} alt="Pulse: MRR, KPIs and churn by plan" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover object-left-top" />
+            </div>
+          </div>
+          <div className="p-7 md:p-10">
+            <h3 className="text-2xl font-semibold tracking-tight">{pulse.name}</h3>
+            <p className="eyebrow mt-2 mb-4">{pulse.tag}</p>
+            <p className="p">{pulse.text}</p>
+            <ul className="flex flex-col gap-3 mt-6">
+              {pulse.points.map((pt) => (
+                <li key={pt} className="flex gap-3 text-white/75 text-sm">
+                  <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-accent/15 text-accent grid place-items-center text-xs"><FiCheck /></span>
+                  {pt}
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-2 mt-6">
+              {pulse.stack.map((t) => <span key={t} className="chip">{t}</span>)}
+            </div>
+            <div className="flex flex-wrap gap-3 mt-8">
+              {pulse.live && (
+                <a href={pulse.live} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                  Live demo <FiArrowUpRight />
+                </a>
+              )}
+              <a href={pulse.github} target="_blank" rel="noopener noreferrer" className={pulse.live ? "btn-ghost" : "btn-primary"}>
+                <FiGithub /> View on GitHub
+              </a>
+            </div>
           </div>
         </motion.div>
 
