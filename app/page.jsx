@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { deliver } from "@/lib/web3forms";
-import { tracer, pulse, huddle, builtProjects, caseStudyPath } from "@/lib/builds";
+import { tracer, pulse, huddle, evalboard, builtProjects, caseStudyPath } from "@/lib/builds";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
 import {
@@ -26,7 +26,7 @@ const stats = [
   { num: "99.9%", label: "API uptime" },
 ];
 
-const shippedFor = ["PollStream", "WurkForce", "WurkSafe", "WIRC of ICAI", "Baroda ICAI", "Tracer", "Pulse", "Huddle"];
+const shippedFor = ["PollStream", "WurkForce", "WurkSafe", "WIRC of ICAI", "Baroda ICAI", "Tracer", "Pulse", "Huddle", "Evalboard"];
 
 const services = [
   {
@@ -335,6 +335,8 @@ export default function Home() {
         <FeaturedBuild project={pulse} label="pulse · revenue dashboard" alt="Pulse: MRR, KPIs and churn by plan" className="mt-6" />
         <FeaturedBuild project={huddle} label="huddle · live spec board" alt="Huddle: the AI drafting acceptance criteria live while a teammate's cursor moves across the board" className="mt-6"
           note="Open the demo in two tabs. The realtime server is on a free tier that sleeps, so the first connect can take up to a minute." />
+        <FeaturedBuild project={evalboard} label="evalboard · llm observability" alt="Evalboard: LLM spend, latency, errors and feedback with a prompt rollout marked" className="mt-6"
+          note="The demo runs on a free instance that sleeps when idle, so the first visit can take about a minute."/>
 
       </Section>
 
@@ -358,12 +360,12 @@ export default function Home() {
       {/* PROJECTS */}
       <Section id="projects" eyebrow="Built & live" title="Projects"
         intro="Products I designed and built end to end. All open source, all with live demos you can try.">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 gap-4">
           {builtProjects.map((p, i) => (
-            <motion.div {...fade} transition={{ ...fade.transition, delay: (i % 3) * 0.08 }} key={p.name}
+            <motion.div {...fade} transition={{ ...fade.transition, delay: (i % 2) * 0.08 }} key={p.name}
               className="group card overflow-hidden hover:border-white/15 transition-colors flex flex-col">
               <Link href={caseStudyPath(p) || p.live || p.github} className="relative aspect-[16/10] bg-white/5 overflow-hidden block">
-                <Image src={p.image} alt={`${p.name} screenshot`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px" className="object-cover object-left-top group-hover:scale-[1.04] transition-transform duration-700" />
+                <Image src={p.image} alt={`${p.name} screenshot`} fill sizes="(max-width: 640px) 100vw, 540px" className="object-cover object-left-top group-hover:scale-[1.04] transition-transform duration-700" />
               </Link>
               <div className="p-6 flex flex-col flex-1">
                 <h3 className="font-semibold text-lg">{p.name}</h3>
