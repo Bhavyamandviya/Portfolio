@@ -3,7 +3,7 @@ import "./globals.css";
 
 // components
 import Header from "@/components/Header";
-import ChatBot from "./chatbot/page";
+import ChatWidget from "@/components/ChatWidget";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -28,7 +28,7 @@ export default function RootLayout({ children }) {
       <body className={`${jetbrainsMono.variable} ${inter.variable}`}>
         <Header />
           {children}
-          <ChatBot />
+          <ChatWidget />
       </body>
     </html>
   );
