@@ -192,6 +192,51 @@ const Section = ({ id, eyebrow, title, intro, children }) => (
   </section>
 );
 
+// One open-source project: the screenshot (2560x1600, sharp on 2x screens) shown whole at 16:10,
+// then the write-up in two columns below it.
+const FeaturedBuild = ({ project, label, alt, note, className = "" }) => (
+  <motion.div {...fade} className={`card overflow-hidden ${className}`}>
+    <div className="border-b border-white/[0.07] bg-ink">
+      <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/[0.07]">
+        <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+        <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+        <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+        <span className="ml-3 font-mono text-[11px] text-white/35 truncate">{label}</span>
+      </div>
+      <Image src={project.image} alt={alt} width={2560} height={1600} sizes="(max-width: 1148px) 100vw, 1100px" className="w-full h-auto" />
+    </div>
+    <div className="grid lg:grid-cols-2 gap-10 p-7 md:p-10">
+      <div>
+        <h3 className="text-2xl font-semibold tracking-tight">{project.name}</h3>
+        <p className="eyebrow mt-2 mb-4">{project.tag}</p>
+        <p className="p">{project.text}</p>
+        <div className="flex flex-wrap gap-2 mt-6">
+          {project.stack.map((t) => <span key={t} className="chip">{t}</span>)}
+        </div>
+        <div className="flex flex-wrap gap-3 mt-8">
+          {project.live && (
+            <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              Live demo <FiArrowUpRight />
+            </a>
+          )}
+          <a href={project.github} target="_blank" rel="noopener noreferrer" className={project.live ? "btn-ghost" : "btn-primary"}>
+            <FiGithub /> View on GitHub
+          </a>
+        </div>
+        {project.live && note && <p className="mt-4 text-xs text-white/40">{note}</p>}
+      </div>
+      <ul className="flex flex-col gap-4">
+        {project.points.map((pt) => (
+          <li key={pt} className="flex gap-3 text-white/75">
+            <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-accent/15 text-accent grid place-items-center text-xs"><FiCheck /></span>
+            {pt}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </motion.div>
+);
+
 function ContactForm() {
   const formRef = useRef(null);
 
@@ -309,121 +354,10 @@ export default function Home() {
       {/* FEATURED */}
       <Section id="work" eyebrow="Featured builds" title="Open-source AI builds"
         intro="My latest open-source projects. They show how I build AI products: agents that do real work, a UI that makes it visible, and checks that keep the answers honest.">
-        <motion.div {...fade} className="card overflow-hidden">
-          <div className="relative border-b border-white/[0.07] bg-ink">
-            <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/[0.07]">
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="ml-3 font-mono text-[11px] text-white/35">tracer · finished run</span>
-            </div>
-            <Image src={tracer.image} alt="Tracer: agent graph, tool-call trace and a cited report" width={1600} height={1000} className="w-full h-auto" />
-          </div>
-          <div className="grid lg:grid-cols-[1fr_1fr] gap-10 p-7 md:p-10">
-            <div>
-              <h3 className="text-2xl font-semibold tracking-tight">{tracer.name}</h3>
-              <p className="eyebrow mt-2 mb-4">{tracer.tag}</p>
-              <p className="p">{tracer.text}</p>
-              <div className="flex flex-wrap gap-2 mt-6">
-                {tracer.stack.map((t) => <span key={t} className="chip">{t}</span>)}
-              </div>
-              <a href={tracer.github} target="_blank" rel="noopener noreferrer" className="btn-primary mt-8">
-                <FiGithub /> View on GitHub
-              </a>
-            </div>
-            <ul className="flex flex-col gap-4">
-              {tracer.points.map((pt) => (
-                <li key={pt} className="flex gap-3 text-white/75">
-                  <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-accent/15 text-accent grid place-items-center text-xs"><FiCheck /></span>
-                  {pt}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </motion.div>
-
-        <motion.div {...fade} className="card overflow-hidden mt-6 grid lg:grid-cols-[1.15fr_1fr]">
-          <div className="relative flex flex-col border-b lg:border-b-0 lg:border-r border-white/[0.07] bg-ink">
-            <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/[0.07]">
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="ml-3 font-mono text-[11px] text-white/35">pulse · revenue dashboard</span>
-            </div>
-            <div className="relative flex-1 min-h-[260px] sm:min-h-[340px] overflow-hidden">
-              <Image src={pulse.image} alt="Pulse: MRR, KPIs and churn by plan" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover object-left-top" />
-            </div>
-          </div>
-          <div className="p-7 md:p-10">
-            <h3 className="text-2xl font-semibold tracking-tight">{pulse.name}</h3>
-            <p className="eyebrow mt-2 mb-4">{pulse.tag}</p>
-            <p className="p">{pulse.text}</p>
-            <ul className="flex flex-col gap-3 mt-6">
-              {pulse.points.map((pt) => (
-                <li key={pt} className="flex gap-3 text-white/75 text-sm">
-                  <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-accent/15 text-accent grid place-items-center text-xs"><FiCheck /></span>
-                  {pt}
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-2 mt-6">
-              {pulse.stack.map((t) => <span key={t} className="chip">{t}</span>)}
-            </div>
-            <div className="flex flex-wrap gap-3 mt-8">
-              {pulse.live && (
-                <a href={pulse.live} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  Live demo <FiArrowUpRight />
-                </a>
-              )}
-              <a href={pulse.github} target="_blank" rel="noopener noreferrer" className={pulse.live ? "btn-ghost" : "btn-primary"}>
-                <FiGithub /> View on GitHub
-              </a>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div {...fade} className="card overflow-hidden mt-6 grid lg:grid-cols-[1.15fr_1fr]">
-          <div className="relative flex flex-col border-b lg:border-b-0 lg:border-r border-white/[0.07] bg-ink">
-            <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/[0.07]">
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              <span className="ml-3 font-mono text-[11px] text-white/35">huddle · live spec board</span>
-            </div>
-            <div className="relative flex-1 min-h-[260px] sm:min-h-[340px] overflow-hidden">
-              <Image src={huddle.image} alt="Huddle: the AI drafting acceptance criteria live while a teammate's cursor moves across the board" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover object-left-top" />
-            </div>
-          </div>
-          <div className="p-7 md:p-10">
-            <h3 className="text-2xl font-semibold tracking-tight">{huddle.name}</h3>
-            <p className="eyebrow mt-2 mb-4">{huddle.tag}</p>
-            <p className="p">{huddle.text}</p>
-            <ul className="flex flex-col gap-3 mt-6">
-              {huddle.points.map((pt) => (
-                <li key={pt} className="flex gap-3 text-white/75 text-sm">
-                  <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-accent/15 text-accent grid place-items-center text-xs"><FiCheck /></span>
-                  {pt}
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-2 mt-6">
-              {huddle.stack.map((t) => <span key={t} className="chip">{t}</span>)}
-            </div>
-            <div className="flex flex-wrap gap-3 mt-8">
-              {huddle.live && (
-                <a href={huddle.live} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                  Live demo <FiArrowUpRight />
-                </a>
-              )}
-              <a href={huddle.github} target="_blank" rel="noopener noreferrer" className={huddle.live ? "btn-ghost" : "btn-primary"}>
-                <FiGithub /> View on GitHub
-              </a>
-            </div>
-            {huddle.live && (
-              <p className="mt-4 text-xs text-white/40">Open the demo in two tabs. The realtime server is on a free tier that sleeps, so the first connect can take up to a minute.</p>
-            )}
-          </div>
-        </motion.div>
+        <FeaturedBuild project={tracer} label="tracer · finished run" alt="Tracer: agent graph, tool-call trace and a cited report" />
+        <FeaturedBuild project={pulse} label="pulse · revenue dashboard" alt="Pulse: MRR, KPIs and churn by plan" className="mt-6" />
+        <FeaturedBuild project={huddle} label="huddle · live spec board" alt="Huddle: the AI drafting acceptance criteria live while a teammate's cursor moves across the board" className="mt-6"
+          note="Open the demo in two tabs. The realtime server is on a free tier that sleeps, so the first connect can take up to a minute." />
 
         {/* PRODUCTS */}
         <motion.div {...fade} className="mt-20 mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-2">
