@@ -176,12 +176,14 @@ export async function POST(request) {
   const projectSoFar = () => history.filter((m) => m.role === "user").map((m) => m.content).join("\n").slice(0, 1500);
 
   let lead = null;
+  const notify = [];
   const save = async (raw) => {
     const clean = cleanLead(raw);
     if (!clean) return { ok: false, error: "That email doesn't look valid. Ask the visitor to check it." };
     if (clean.email.toLowerCase() === savedEmail || lead) return { ok: true, note: "Already saved." };
     try {
-      await sendLead(clean, { transcript: history, source: "chat", page });
+      const r = await sendLead(clean, { transcript: history, source: "chat", page });
+      if (r?.notify) notify.push(r.notify);
     } catch (e) {
       console.error("[chat] sending lead failed", e);
     }
@@ -215,11 +217,12 @@ export async function POST(request) {
   // 2) Tell Bhavya straight away (at most once an hour per problem).
   if (failures.length) {
     const f = failures[0];
-    await alertOwner(f.kind, {
+    const a = await alertOwner(f.kind, {
       error: failures.map((x) => `${x.model || "-"}: ${x.error || x.kind}`).join("\n"),
       model: f.model,
       fallbackUsed: msg ? `the backup model (${usedModel})` : "offline answers (no AI)",
     });
+    if (a?.notify) notify.push(a.notify);
   }
 
   // Safety net: the visitor typed an email but it wasn't saved.
@@ -230,13 +233,13 @@ export async function POST(request) {
 
   if (msg) {
     const reply = (msg.content || "").trim() || (lead ? `Got it, thanks! Bhavya will email you at ${lead.email} within a day.` : FALLBACK);
-    return NextResponse.json({ reply, lead });
+    return NextResponse.json({ reply, lead, notify });
   }
 
   // 3) No AI available: answer offline.
   if (lead) {
-    return NextResponse.json({ reply: `Thanks${lead.name ? `, ${lead.name.split(" ")[0]}` : ""}! I've passed your details to Bhavya, and he'll email you at ${lead.email} within a day. Anything else you'd like to know meanwhile?`, lead });
+    return NextResponse.json({ reply: `Thanks${lead.name ? `, ${lead.name.split(" ")[0]}` : ""}! I've passed your details to Bhavya, and he'll email you at ${lead.email} within a day. Anything else you'd like to know meanwhile?`, lead, notify });
   }
   const local = localReply(history, { savedEmail });
-  return NextResponse.json({ reply: local.reply, lead: null, offline: local.suggestForm, mode: "offline" });
+  return NextResponse.json({ reply: local.reply, lead: null, offline: local.suggestForm, mode: "offline", notify });
 }

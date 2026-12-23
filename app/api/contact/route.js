@@ -1,18 +1,7 @@
-import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
+import { makeTransport, sendToOwner, smtpReady } from "@/lib/assistant/mailer";
 
-// Create reusable transporter object using SMTP transport
-const createTransporter = () => {
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST, // e.g., 'smtp.gmail.com' for Gmail
-    port: process.env.SMTP_PORT || 587,
-    secure: process.env.SMTP_PORT === "465", // true for 465, false for other ports
-    auth: {
-      user: process.env.SMTP_USER, // your email
-      pass: process.env.SMTP_PASS, // your app password
-    },
-  });
-};
+export const runtime = "nodejs";
 
 // Email templates
 const createOwnerEmailHtml = (name, email, message) => `
@@ -123,33 +112,30 @@ export async function POST(request) {
       );
     }
 
-    const transporter = createTransporter();
-
-    // Send email to yourself (notification)
-    const ownerMailOptions = {
-      from: `"Portfolio Contact Form" <${process.env.SMTP_USER}>`,
-      to: process.env.OWNER_EMAIL || "mandviyabhavya@gmail.com",
+    // The notification to Bhavya: SMTP when configured, otherwise Web3Forms.
+    const sent = await sendToOwner({
+      fromName: "Portfolio Contact Form",
+      replyTo: email,
       subject: `New Contact Form Submission from ${name}`,
       html: createOwnerEmailHtml(name, email, message),
-      replyTo: email,
-    };
+      text: `New message from your portfolio contact form. Reply to this email to answer ${name} directly.\n\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+    });
 
-    // Send thank you email to the user
-    const userMailOptions = {
-      from: `"Bhavya Mandviya" <${process.env.SMTP_USER}>`,
-      to: email,
-      subject: `Thank you for contacting me, ${name}!`,
-      html: createUserEmailHtml(name),
-    };
-
-    // Send both emails
-    await Promise.all([
-      transporter.sendMail(ownerMailOptions),
-      transporter.sendMail(userMailOptions),
-    ]);
+    // The thank-you to the visitor needs SMTP (Web3Forms can only email Bhavya). Its failure
+    // shouldn't fail the form, since Bhavya already has the message.
+    if (smtpReady()) {
+      await makeTransport()
+        .sendMail({
+          from: `"Bhavya Mandviya" <${process.env.SMTP_USER}>`,
+          to: email,
+          subject: `Thank you for contacting me, ${name}!`,
+          html: createUserEmailHtml(name),
+        })
+        .catch((e) => console.error("Thank-you email failed:", e));
+    }
 
     return NextResponse.json(
-      { success: true, message: "Emails sent successfully" },
+      { success: true, message: "Emails sent successfully", notify: sent.notify ? [sent.notify] : [] },
       { status: 200 }
     );
   } catch (error) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import { deliver } from "@/lib/web3forms";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiArrowUp, FiX, FiMail, FiCheck, FiMessageCircle } from "react-icons/fi";
@@ -87,6 +88,7 @@ function LeadForm({ onDone, transcript }) {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Couldn't send");
+      if (data.notify?.length && !(await deliver(data.notify))) throw new Error("Couldn't send. Please email mandviyabhavya@gmail.com.");
       onDone(data.lead);
     } catch (err) {
       setError(err.message);
@@ -191,6 +193,7 @@ export default function ChatWidget() {
         body: JSON.stringify({ messages: next.slice(1), savedEmail: lead?.email, page: window.location.pathname }),
       });
       data = await res.json();
+      if (data.notify?.length) deliver(data.notify);
     } catch {
       data = { reply: "Hmm, I lost my connection for a second. Mind trying that again?" };
     }

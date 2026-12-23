@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { deliver } from "@/lib/web3forms";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
 import {
@@ -194,6 +195,7 @@ function ContactForm() {
       });
       const result = await res.json();
       if (!res.ok || !result.success) throw new Error(result.error);
+      if (result.notify?.length && !(await deliver(result.notify))) throw new Error("delivery failed");
       Swal.fire({ title: "Sent!", text: "Thanks, I'll get back to you within a day.", icon: "success" });
       formRef.current.reset();
     } catch {
