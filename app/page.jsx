@@ -25,7 +25,7 @@ const stats = [
   { num: "99.9%", label: "API uptime" },
 ];
 
-const shippedFor = ["PollStream", "WurkForce", "WurkSafe", "WIRC of ICAI", "Baroda ICAI", "Tracer", "Pulse"];
+const shippedFor = ["PollStream", "WurkForce", "WurkSafe", "WIRC of ICAI", "Baroda ICAI", "Tracer", "Pulse", "Huddle"];
 
 const tracer = {
   name: "Tracer",
@@ -56,6 +56,22 @@ const pulse = {
   image: "/assets/projects/pulse.jpg",
   github: "https://github.com/Bhavyamandviya/Pulse",
   live: "https://pulse-nine-liart.vercel.app",
+};
+
+const huddle = {
+  name: "Huddle",
+  tag: "Open source · Real-time spec board with an AI teammate",
+  text: "A multiplayer spec board where the AI is just another person in the room. Teams write specs on cards together with live presence, cursors and field-level edits over WebSockets. The AI joins with its own cursor: it streams acceptance criteria into a card for everyone at once, flags specs that contradict each other, and answers @ai in threads.",
+  points: [
+    "Socket.IO rooms with presence, live cursors and versioned field-level edits",
+    "AI edits travel the same path as human keystrokes, streamed to every tab",
+    "Conflict check pins contradictions between specs for the whole board",
+    "One typed event protocol shared by server and client, validated with Zod",
+  ],
+  stack: ["Next.js 16", "TypeScript", "Node.js", "Socket.IO", "PostgreSQL", "Claude API", "Streaming"],
+  image: "/assets/projects/huddle.jpg",
+  github: "https://github.com/Bhavyamandviya/Huddle",
+  live: "https://huddle-eight-nu.vercel.app/b/demo",
 };
 
 const services = [
@@ -363,6 +379,49 @@ export default function Home() {
                 <FiGithub /> View on GitHub
               </a>
             </div>
+          </div>
+        </motion.div>
+
+        <motion.div {...fade} className="card overflow-hidden mt-6 grid lg:grid-cols-[1.15fr_1fr]">
+          <div className="relative flex flex-col border-b lg:border-b-0 lg:border-r border-white/[0.07] bg-ink">
+            <div className="flex items-center gap-1.5 px-4 py-3 border-b border-white/[0.07]">
+              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+              <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+              <span className="ml-3 font-mono text-[11px] text-white/35">huddle · live spec board</span>
+            </div>
+            <div className="relative flex-1 min-h-[260px] sm:min-h-[340px] overflow-hidden">
+              <Image src={huddle.image} alt="Huddle: the AI drafting acceptance criteria live while a teammate's cursor moves across the board" fill sizes="(max-width: 1024px) 100vw, 560px" className="object-cover object-left-top" />
+            </div>
+          </div>
+          <div className="p-7 md:p-10">
+            <h3 className="text-2xl font-semibold tracking-tight">{huddle.name}</h3>
+            <p className="eyebrow mt-2 mb-4">{huddle.tag}</p>
+            <p className="p">{huddle.text}</p>
+            <ul className="flex flex-col gap-3 mt-6">
+              {huddle.points.map((pt) => (
+                <li key={pt} className="flex gap-3 text-white/75 text-sm">
+                  <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-accent/15 text-accent grid place-items-center text-xs"><FiCheck /></span>
+                  {pt}
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-2 mt-6">
+              {huddle.stack.map((t) => <span key={t} className="chip">{t}</span>)}
+            </div>
+            <div className="flex flex-wrap gap-3 mt-8">
+              {huddle.live && (
+                <a href={huddle.live} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                  Live demo <FiArrowUpRight />
+                </a>
+              )}
+              <a href={huddle.github} target="_blank" rel="noopener noreferrer" className={huddle.live ? "btn-ghost" : "btn-primary"}>
+                <FiGithub /> View on GitHub
+              </a>
+            </div>
+            {huddle.live && (
+              <p className="mt-4 text-xs text-white/40">Open the demo in two tabs. The realtime server is on a free tier that sleeps, so the first connect can take up to a minute.</p>
+            )}
           </div>
         </motion.div>
 
