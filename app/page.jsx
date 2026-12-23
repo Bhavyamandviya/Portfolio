@@ -52,6 +52,7 @@ const products = [
     tag: "AI public-affairs intelligence platform · entire frontend + Siren backend",
     stack: ["React", "TypeScript", ".NET", "SignalR", "LLM agents"],
     live: "https://pollstream.ai/",
+    company: "Softwurk Ltd.",
     caseStudy: "/work/pollstream",
     image: "/assets/projects/pollstream.jpg",
     points: [
@@ -63,6 +64,7 @@ const products = [
   },
   {
     name: "WurkForce",
+    company: "Softwurk Ltd.",
     tag: "Workforce management suite",
     stack: ["React", "Tailwind", "ASP.NET Core", "SignalR"],
     points: [
@@ -73,6 +75,7 @@ const products = [
   },
   {
     name: "WurkSafe",
+    company: "Softwurk Ltd.",
     tag: "Secure data-intake platform",
     stack: ["Next.js", "PostgreSQL", "Prisma", "Stripe"],
     points: [
@@ -80,6 +83,26 @@ const products = [
       "Validates, cleans and de-duplicates files, then delivers to Forsta, S3, Azure or SFTP.",
       "Keeps no copy of client data, only an audit log. Stripe subscription billing.",
     ],
+  },
+];
+
+// Client portals built through an employer (see Experience). Live sites, owned by the client.
+const clientPortals = [
+  {
+    name: "WIRC of ICAI",
+    company: "Amitaujas LLP",
+    text: "Portal for 15,000+ Chartered Accountants in Western India: a job portal with 200+ postings a month, 50+ events a year with ₹10+ lakhs in fees, and a helpdesk.",
+    stack: ["React", "GraphQL", "PostgreSQL", "TypeScript"],
+    image: "/assets/projects/client/wirc.jpg",
+    live: "https://wirc-icai.org/",
+  },
+  {
+    name: "Baroda Branch of ICAI",
+    company: "Amitaujas LLP",
+    text: "Regional portal for Vadodara CA members: member services, event registrations and fee payments, job listings and announcements.",
+    stack: ["React", "Node", "PostgreSQL"],
+    image: "/assets/projects/client/baroda.jpg",
+    live: "https://baroda-icai.org/",
   },
 ];
 
@@ -313,63 +336,6 @@ export default function Home() {
         <FeaturedBuild project={huddle} label="huddle · live spec board" alt="Huddle: the AI drafting acceptance criteria live while a teammate's cursor moves across the board" className="mt-6"
           note="Open the demo in two tabs. The realtime server is on a free tier that sleeps, so the first connect can take up to a minute." />
 
-        {/* PRODUCTS */}
-        <motion.div {...fade} className="mt-20 mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-2">
-          <h3 className="text-2xl font-semibold tracking-tight">AI products I build at Softwurk</h3>
-          <p className="text-sm text-white/40">WurkForce and WurkSafe are client-only, so they are described here.</p>
-        </motion.div>
-        {products.filter((p) => p.live).map((p) => (
-          <motion.div {...fade} key={p.name}
-            className="group card overflow-hidden grid lg:grid-cols-[1.25fr_1fr] mb-4 hover:border-white/15 transition-colors">
-            <Link href={p.caseStudy} className="relative aspect-[1053/653] bg-white/5 overflow-hidden border-b lg:border-b-0 lg:border-r border-white/[0.07]">
-              <Image src={p.image} alt={`${p.name} website`} fill sizes="(max-width: 960px) 100vw, 600px" className="object-cover object-left-top group-hover:scale-[1.03] transition-transform duration-700" />
-            </Link>
-            <div className="p-7 md:p-9 flex flex-col">
-              <div className="flex items-center gap-2 mb-1">
-                <h4 className="text-2xl font-semibold">{p.name}</h4>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 text-accent text-[11px] font-mono px-2 py-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent" /> Live
-                </span>
-              </div>
-              <p className="text-accent text-sm mb-5">{p.tag}</p>
-              <ul className="flex flex-col gap-3 flex-1">
-                {p.points.map((pt) => (
-                  <li key={pt} className="text-sm text-white/65 leading-relaxed flex gap-2.5">
-                    <span className="mt-2 w-1 h-1 rounded-full bg-white/40 shrink-0" />{pt}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-wrap gap-1.5 mt-6">
-                {p.stack.map((t) => <span key={t} className="chip">{t}</span>)}
-              </div>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link href={p.caseStudy} className="btn-primary !px-5 !py-2.5">Read the case study <FiArrowRight /></Link>
-                <a href={p.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/70 hover:text-accent transition-colors">
-                  pollstream.ai <FiArrowUpRight />
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-        <div className="grid md:grid-cols-2 gap-4">
-          {products.filter((p) => !p.live).map((p, i) => (
-            <motion.div {...fade} transition={{ ...fade.transition, delay: i * 0.08 }} key={p.name}
-              className="card p-7 flex flex-col hover:border-white/15 transition-colors">
-              <h4 className="text-xl font-semibold">{p.name}</h4>
-              <p className="text-accent text-sm mt-1 mb-5">{p.tag}</p>
-              <ul className="flex flex-col gap-3 flex-1">
-                {p.points.map((pt) => (
-                  <li key={pt} className="text-sm text-white/60 leading-relaxed flex gap-2.5">
-                    <span className="mt-2 w-1 h-1 rounded-full bg-white/40 shrink-0" />{pt}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-wrap gap-1.5 mt-6">
-                {p.stack.map((t) => <span key={t} className="chip">{t}</span>)}
-              </div>
-            </motion.div>
-          ))}
-        </div>
       </Section>
 
       {/* SERVICES */}
@@ -429,6 +395,91 @@ export default function Home() {
                     GitHub <FiArrowUpRight />
                   </a>
                 </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </Section>
+
+      {/* CLIENT WORK */}
+      <Section id="client-work" eyebrow="Built for clients" title="Client work"
+        intro="Products I built as an employee, through the companies I worked for. They belong to those companies and their clients, so the code isn't public, but the live ones are linked below.">
+        {products.filter((p) => p.live).map((p) => (
+          <motion.div {...fade} key={p.name}
+            className="group card overflow-hidden grid lg:grid-cols-[1.25fr_1fr] mb-4 hover:border-white/15 transition-colors">
+            <Link href={p.caseStudy} className="relative aspect-[1053/653] bg-white/5 overflow-hidden border-b lg:border-b-0 lg:border-r border-white/[0.07]">
+              <Image src={p.image} alt={`${p.name} website`} fill sizes="(max-width: 960px) 100vw, 600px" className="object-cover object-left-top group-hover:scale-[1.03] transition-transform duration-700" />
+            </Link>
+            <div className="p-7 md:p-9 flex flex-col">
+              <div className="flex items-center gap-2 mb-1">
+                <h4 className="text-2xl font-semibold">{p.name}</h4>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 text-accent text-[11px] font-mono px-2 py-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent" /> Live
+                </span>
+              </div>
+              <p className="text-accent text-sm mb-1">{p.tag}</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-white/40 mb-5">Built at {p.company}</p>
+              <ul className="flex flex-col gap-3 flex-1">
+                {p.points.map((pt) => (
+                  <li key={pt} className="text-sm text-white/65 leading-relaxed flex gap-2.5">
+                    <span className="mt-2 w-1 h-1 rounded-full bg-white/40 shrink-0" />{pt}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-1.5 mt-6">
+                {p.stack.map((t) => <span key={t} className="chip">{t}</span>)}
+              </div>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link href={p.caseStudy} className="btn-primary !px-5 !py-2.5">Read the case study <FiArrowRight /></Link>
+                <a href={p.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/70 hover:text-accent transition-colors">
+                  pollstream.ai <FiArrowUpRight />
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+        <div className="grid md:grid-cols-2 gap-4">
+          {clientPortals.map((c, i) => (
+            <motion.div {...fade} transition={{ ...fade.transition, delay: i * 0.08 }} key={c.name}
+              className="group card overflow-hidden hover:border-white/15 transition-colors flex flex-col">
+              <a href={c.live} target="_blank" rel="noopener noreferrer" className="relative aspect-[16/10] bg-white/5 overflow-hidden block border-b border-white/[0.07]">
+                <Image src={c.image} alt={`${c.name} website`} fill sizes="(max-width: 768px) 100vw, 540px" className="object-cover object-left-top group-hover:scale-[1.03] transition-transform duration-700" />
+              </a>
+              <div className="p-7 flex flex-col flex-1">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-xl font-semibold">{c.name}</h4>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 text-accent text-[11px] font-mono px-2 py-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent" /> Live
+                  </span>
+                </div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-white/40 mt-2 mb-4">Client portal · built at {c.company}</p>
+                <p className="text-sm text-white/65 leading-relaxed flex-1">{c.text}</p>
+                <div className="flex flex-wrap gap-1.5 mt-6">
+                  {c.stack.map((t) => <span key={t} className="chip">{t}</span>)}
+                </div>
+                <a href={c.live} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-white/80 hover:text-accent transition-colors self-start">
+                  {c.live.replace(/^https?:\/\//, "").replace(/\/$/, "")} <FiArrowUpRight />
+                </a>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+        <div className="grid md:grid-cols-2 gap-4 mt-4">
+          {products.filter((p) => !p.live).map((p, i) => (
+            <motion.div {...fade} transition={{ ...fade.transition, delay: i * 0.08 }} key={p.name}
+              className="card p-7 flex flex-col hover:border-white/15 transition-colors">
+              <h4 className="text-xl font-semibold">{p.name}</h4>
+              <p className="text-accent text-sm mt-1">{p.tag}</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-white/40 mt-1 mb-5">Built at {p.company} · internal, no public site</p>
+              <ul className="flex flex-col gap-3 flex-1">
+                {p.points.map((pt) => (
+                  <li key={pt} className="text-sm text-white/60 leading-relaxed flex gap-2.5">
+                    <span className="mt-2 w-1 h-1 rounded-full bg-white/40 shrink-0" />{pt}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-1.5 mt-6">
+                {p.stack.map((t) => <span key={t} className="chip">{t}</span>)}
               </div>
             </motion.div>
           ))}

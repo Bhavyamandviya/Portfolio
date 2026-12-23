@@ -176,8 +176,8 @@ export default function PollStreamCaseStudy() {
         <div className="absolute inset-0 bg-grid pointer-events-none" />
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full bg-[#6b5bff]/20 blur-[120px] pointer-events-none" />
         <div className="container relative mx-auto max-w-[1100px]">
-          <Link href="/#work" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-10">
-            <FiArrowLeft /> Back to work
+          <Link href="/#client-work" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors mb-10">
+            <FiArrowLeft /> Back to client work
           </Link>
           <Eyebrow>Case study · AI product</Eyebrow>
           <h1 className="text-[40px] sm:text-[56px] md:text-[64px] font-semibold tracking-[-0.04em] leading-[1.02] mb-6 max-w-[900px]">

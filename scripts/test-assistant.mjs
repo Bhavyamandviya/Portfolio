@@ -24,6 +24,7 @@ const cases = [
   ["Any side projects?", "personal"],
   ["What client work has he done?", "client"],
   ["What did he build for his employer?", "client"],
+  ["What has he built for clients?", "client"],
   // each project
   ["Tell me about Tracer", "tracer"],
   ["How does the multi-agent research app check citations?", "tracer"],
