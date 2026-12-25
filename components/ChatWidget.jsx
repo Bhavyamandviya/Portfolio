@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { FiArrowUp, FiX, FiMail, FiCheck, FiMessageCircle } from "react-icons/fi";
 
 const GREETING =
-  "Hi there! 👋 I'm Bhavya's assistant. I can walk you through his work, like PollStream or Tracer, or help you figure out whether he's a fit for your project. What are you building?";
+  "Hi there! 👋 I'm Bhavya's automated assistant. I can walk you through his work, like PollStream or Tracer, or help you figure out whether he's a fit for your project. What are you building?";
 
 const SUGGESTIONS = ["What does Bhavya build?", "Tell me about PollStream", "I have a project in mind", "Is he available?"];
 
@@ -21,7 +21,7 @@ function Rich({ text }) {
       if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={`${key}-${i}`} className="font-semibold text-white">{part.slice(2, -2)}</strong>;
       return part.split(URL_RE).map((bit, j) => {
         if (!bit) return null;
-        if (j % 2 === 1) {
+        if (j % 2 === 1 && !/^(socket\.io|asp\.net)$/i.test(bit)) {
           const clean = bit.replace(/[.,]+$/, "");
           const tail = bit.slice(clean.length);
           const href = clean.includes("@") && !clean.startsWith("http") ? `mailto:${clean}` : clean.startsWith("http") ? clean : `https://${clean}`;
@@ -190,10 +190,13 @@ export default function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(1), savedEmail: lead?.email, page: window.location.pathname }),
+        body: JSON.stringify({ messages: next, savedEmail: lead?.email, page: window.location.pathname }),
       });
       data = await res.json();
-      if (data.notify?.length) deliver(data.notify);
+      // Only confirm a hand-over that really went out.
+      if (data.notify?.length && !(await deliver(data.notify))) {
+        data = { reply: "Sorry, I couldn't pass your details on just now. Please email Bhavya directly at mandviyabhavya@gmail.com." };
+      }
     } catch {
       data = { reply: "Hmm, I lost my connection for a second. Mind trying that again?" };
     }
@@ -205,7 +208,7 @@ export default function ChatWidget() {
       reveal(reply, () => {
         setMessages((m) => [...m, { role: "assistant", content: reply }]);
         if (data.lead?.email) setLead(data.lead);
-        if (data.offline && !lead && !data.lead) setShowForm(true);
+        if (data.askContact && !lead && !data.lead) setShowForm(true);
       });
     }, wait);
   }
@@ -243,8 +246,8 @@ export default function ChatWidget() {
           >
             <Avatar size={40} />
             <span className="text-left leading-tight">
-              <span className="block text-sm font-semibold">Chat with me</span>
-              <span className="block text-[11px] text-white/50">Usually replies instantly</span>
+              <span className="block text-sm font-semibold">Ask my assistant</span>
+              <span className="block text-[11px] text-white/50">Answers about my work, instantly</span>
             </span>
           </motion.button>
         )}
@@ -267,7 +270,7 @@ export default function ChatWidget() {
               <Avatar size={40} />
               <div className="flex-1 min-w-0">
                 <div className="font-semibold text-sm">Bhavya&apos;s assistant</div>
-                <div className="text-[11px] text-white/50 truncate">AI assistant · Bhavya replies personally within a day</div>
+                <div className="text-[11px] text-white/50 truncate">Automated assistant · Bhavya replies personally</div>
               </div>
               {!lead && (
                 <button onClick={() => setShowForm((v) => !v)} className="w-9 h-9 rounded-full grid place-items-center text-white/70 hover:bg-white/10 hover:text-white transition" aria-label="Leave your details" title="Leave your details">
@@ -384,7 +387,7 @@ export default function ChatWidget() {
                 </button>
               </div>
               <p className="text-[10px] text-white/30 text-center mt-2 flex items-center justify-center gap-1">
-                <FiMessageCircle /> AI assistant · details you share go only to Bhavya
+                <FiMessageCircle /> Automated assistant · details you share go only to Bhavya
               </p>
             </form>
           </motion.div>
